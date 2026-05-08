@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <h1  class="jj">daily mood tracker</h1> 
+    <div  class="data-container">
+        <% models.forEach( model=> { %>
+        <div class="model-box" id="model-<%= model.id %>">
+          <p>  <%= model.mood %> </p>
+          <p> <%= model.emoji %></p>
+          <p><%= model.note %></p>
+       
+           <button  class="btn" onclick="deleteBox('model-<%= model.id %>')" >deleteBtn</button>
+      
+        </div>
+
+       <% }) %>
+    </div>
+    
+</body>
+</html>

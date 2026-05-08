@@ -1,6 +1,8 @@
 const express = require("express");
 const multer = require("multer");
-const app = express(); ;
+const app = express(); 
+const upload = multer({ dest: "/submissions" });
+
 app.use(express.json());
  let submissions= [
   {
@@ -26,13 +28,14 @@ app.use(express.json());
 
 
 
-function teacherCheck(req, res, next) {
-  const { teacher } = req.query;
-  if (!teacher) {
-    res.send("cant acced unless your a teacher");
-  }
-  next();
-}
+ function teacherCheck(req, res, next) {
+   const { role } = req.query;
+   if (role !== "teacher") {
+     res.status(400).json({ error: "only teacher" });
+   }
+   next();
+ }
+  
 
 
 // app.patch("/submissions/:id", teacherCheck, (req, res) => {
@@ -55,9 +58,9 @@ function teacherCheck(req, res, next) {
 
 
  function studentCheck(req, res, next) {
-   const { student } = req.query;
-   if (!student) {
-     res.send("student only");
+   const { role } = req.query;
+   if  (role !== "student") {
+     res.status(400).json({error:"only student"});
    }
    next();
  }
@@ -89,9 +92,32 @@ app.get("/submissions/:id", (req , res) => {
 res.json(id);
 })
 
- 
+app.post("/submissions" ,studentCheck , upload.single("file") , (req , res) => {
+  const {studentName , course } = req.body ;
+  const newSubmittion = {
+    id: submissions.length + 1,
+    studentName,
+    course,
+    file : req.file ,
+    notes : null,
+    submittedAt : new Date(),
+  }
+  submissions.push(newSubmittion);
+res.json(newSubmittion);
 
- 
+
+})
+app.get("/submissions", studentCheck, (req, res) => {
+  const mystud = req.query.student;
+  const mynotes = notes.filter((note) => note.student === mystud);
+  res.json(mynotes);
+});
+
+app.patch("/submissions/:id/grade",  teacherCheck ,(req, res) => {
+  const id = parseInt(req.params.id);
+  const submission = submissions.find((submission) => submission.id === id);
+  })
+
 //  app.post("/submissions", (req, res) => {
 //    const newPost = {
 //      id: posts.length + 1,
